@@ -1,0 +1,520 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>قصص قبل النوم</title>
+<link href="https://fonts.googleapis.com/css2?family=Amiri:ital,wght@0,400;0,700;1,400;1,700&family=Scheherazade+New:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --bg: #07060f;
+  --surface: #0e0c1c;
+  --text: #e8e0d0;
+  --muted: #6a6080;
+  --border: rgba(255,255,255,0.06);
+}
+
+html { scroll-behavior: smooth; }
+body {
+  font-family: 'Amiri', serif;
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+#canvas-stars {
+  position: fixed; inset: 0;
+  pointer-events: none; z-index: 0;
+}
+
+header {
+  position: relative; z-index: 2;
+  text-align: center;
+  padding: 90px 20px 70px;
+}
+.site-eyebrow {
+  font-family: 'Scheherazade New', serif;
+  font-size: 12px; letter-spacing: 6px;
+  color: var(--muted); text-transform: uppercase;
+  margin-bottom: 22px;
+  opacity: 0; animation: riseIn 1s 0.2s ease forwards;
+}
+.site-title {
+  font-family: 'Scheherazade New', serif;
+  font-size: clamp(44px, 9vw, 76px); font-weight: 700;
+  line-height: 1.2; color: #f0e8d8; margin-bottom: 14px;
+  opacity: 0; animation: riseIn 1s 0.4s ease forwards;
+}
+.site-subtitle {
+  font-family: 'Amiri', serif; font-size: 18px; color: var(--muted);
+  opacity: 0; animation: riseIn 1s 0.6s ease forwards;
+}
+.header-rule {
+  width: 1px; height: 56px;
+  background: linear-gradient(to bottom, transparent, rgba(255,255,255,0.12), transparent);
+  margin: 44px auto 0;
+  opacity: 0; animation: riseIn 1s 0.8s ease forwards;
+}
+@keyframes riseIn {
+  from { opacity: 0; transform: translateY(18px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+.grid {
+  position: relative; z-index: 2;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  gap: 1px;
+  background: var(--border);
+  border-top: 1px solid var(--border);
+  border-bottom: 1px solid var(--border);
+  max-width: 1260px; margin: 0 auto;
+}
+
+.card {
+  position: relative; background: var(--bg);
+  padding: 46px 38px 42px;
+  cursor: pointer; overflow: hidden;
+  transition: background 0.4s ease;
+}
+.card::before {
+  content: ''; position: absolute; inset: 0;
+  opacity: 0; transition: opacity 0.5s ease;
+  pointer-events: none;
+}
+.card:hover { background: var(--surface); }
+.card:hover::before { opacity: 1; }
+
+.card[data-genre="romance"] { --accent:#c87fa0; --glow:rgba(200,127,160,0.13); }
+.card[data-genre="folklore"]{ --accent:#c9a84c; --glow:rgba(201,168,76,0.13); }
+.card[data-genre="small"]   { --accent:#7abf8f; --glow:rgba(122,191,143,0.13); }
+.card[data-genre="bonds"]   { --accent:#7ab3d4; --glow:rgba(122,179,212,0.13); }
+.card[data-genre="power"]   { --accent:#c46b4a; --glow:rgba(196,107,74,0.13); }
+.card[data-genre="sound"]   { --accent:#5bc8c0; --glow:rgba(91,200,192,0.13); }
+.card[data-genre="rise"]    { --accent:#a07ed4; --glow:rgba(160,126,212,0.13); }
+.card::before { background: radial-gradient(ellipse at 50% 110%, var(--glow), transparent 65%); }
+
+.card-number {
+  font-family: 'Scheherazade New', serif;
+  font-size: 11px; letter-spacing: 3px;
+  color: var(--accent); margin-bottom: 26px;
+  display: block; opacity: 0.6;
+}
+.card-icon {
+  font-size: 30px; margin-bottom: 18px;
+  display: block; line-height: 1;
+  transition: transform 0.35s ease;
+}
+.card:hover .card-icon { transform: scale(1.12) translateY(-4px); }
+.card-genre {
+  font-family: 'Scheherazade New', serif;
+  font-size: 10px; letter-spacing: 4px; text-transform: uppercase;
+  color: var(--accent); margin-bottom: 10px;
+}
+.card-title {
+  font-family: 'Scheherazade New', serif;
+  font-size: 22px; font-weight: 700; color: #f0e8d8;
+  line-height: 1.45; margin-bottom: 12px;
+}
+.card-excerpt {
+  font-family: 'Amiri', serif; font-size: 15.5px; line-height: 1.95;
+  color: var(--muted); margin-bottom: 30px;
+  transition: color 0.3s ease;
+}
+.card:hover .card-excerpt { color: #9a9090; }
+.card-btn {
+  display: inline-flex; align-items: center; gap: 8px;
+  font-family: 'Scheherazade New', serif; font-size: 12px; letter-spacing: 2px;
+  color: var(--accent); text-transform: uppercase;
+  border: none; background: none; cursor: pointer; padding: 0;
+  transition: gap 0.3s ease, opacity 0.3s ease; opacity: 0.65;
+}
+.card-btn:hover { gap: 14px; opacity: 1; }
+.card-btn::after { content: '←'; font-size: 15px; }
+
+/* OVERLAY */
+.overlay {
+  position: fixed; inset: 0; z-index: 100;
+  display: flex; align-items: flex-start; justify-content: center;
+  padding: 0 20px 80px;
+  overflow-y: auto;
+  opacity: 0; pointer-events: none;
+  transition: opacity 0.45s ease;
+  background: #07060f;
+}
+.overlay.open { opacity: 1; pointer-events: all; }
+
+/* Genre backgrounds */
+.overlay[data-genre="romance"] { background: radial-gradient(ellipse at 50% 0%, #2a0d1a 0%, #100608 55%, #060308 100%); }
+.overlay[data-genre="folklore"]{ background: radial-gradient(ellipse at 30% 10%, #1e1500 0%, #0e0a00 55%, #070600 100%); }
+.overlay[data-genre="small"]   { background: radial-gradient(ellipse at 65% 5%, #071a0e 0%, #040e07 55%, #030806 100%); }
+.overlay[data-genre="bonds"]   { background: radial-gradient(ellipse at 50% 0%, #071520 0%, #040b14 55%, #020609 100%); }
+.overlay[data-genre="power"]   { background: radial-gradient(ellipse at 40% 0%, #200800 0%, #100400 55%, #080200 100%); }
+.overlay[data-genre="sound"]   { background: radial-gradient(ellipse at 50% 0%, #031818 0%, #020e0e 55%, #020909 100%); }
+.overlay[data-genre="rise"]    { background: radial-gradient(ellipse at 60% 5%, #120820 0%, #090512 55%, #06040e 100%); }
+
+/* Decorative ambient marks */
+.overlay[data-genre="romance"]::after {
+  content: '✦';
+  position: fixed; bottom: 40px; left: 50%;
+  transform: translateX(-50%);
+  font-size: 14px; color: rgba(200,127,160,0.2);
+  pointer-events: none; letter-spacing: 24px;
+}
+.overlay[data-genre="folklore"]::before {
+  content: '';
+  position: fixed; top: 0; right: 0;
+  width: 200px; height: 200px;
+  background: radial-gradient(circle, rgba(201,168,76,0.06) 0%, transparent 70%);
+  pointer-events: none;
+}
+.overlay[data-genre="power"]::before {
+  content: '';
+  position: fixed; top: 0; left: 0; right: 0; height: 2px;
+  background: linear-gradient(to right, transparent, rgba(196,107,74,0.5), transparent);
+  pointer-events: none;
+}
+.overlay[data-genre="sound"]::after {
+  content: '';
+  position: fixed; bottom: 0; left: 0; right: 0; height: 1px;
+  background: linear-gradient(to right, transparent, rgba(91,200,192,0.35), transparent);
+  pointer-events: none;
+}
+
+.modal {
+  position: relative; max-width: 680px; width: 100%;
+  margin: 80px auto 0;
+  transform: translateY(28px);
+  transition: transform 0.45s cubic-bezier(0.16,1,0.3,1);
+}
+.overlay.open .modal { transform: translateY(0); }
+
+/* Rise: give it a subtle side border */
+.overlay[data-genre="rise"] .modal {
+  border-right: 1px solid rgba(160,126,212,0.1);
+  padding-right: 28px;
+  max-width: 650px;
+}
+
+/* Small: narrower, more breath */
+.overlay[data-genre="small"] .modal { max-width: 580px; }
+
+.modal-close {
+  position: fixed; top: 28px; left: 28px;
+  width: 42px; height: 42px; border-radius: 50%;
+  border: 1px solid rgba(255,255,255,0.1);
+  background: rgba(255,255,255,0.03);
+  color: var(--muted); font-size: 18px; cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+  transition: all 0.3s ease; z-index: 101;
+}
+.modal-close:hover { background: rgba(255,255,255,0.09); color: #fff; }
+
+.modal-header { margin-bottom: 44px; }
+.modal-genre {
+  font-family: 'Scheherazade New', serif;
+  font-size: 10px; letter-spacing: 5px; text-transform: uppercase;
+  color: var(--story-accent, #c87fa0); margin-bottom: 18px; display: block;
+}
+.modal-title {
+  font-family: 'Scheherazade New', serif;
+  font-size: clamp(30px, 5vw, 46px); font-weight: 700;
+  color: #f0e8d8; line-height: 1.35; margin-bottom: 24px;
+}
+.modal-rule {
+  height: 1px;
+  background: linear-gradient(to left, transparent, var(--story-accent, #c87fa0), transparent);
+  opacity: 0.22;
+}
+
+/* STORY BODY */
+.modal-body {
+  font-family: 'Amiri', serif;
+  font-size: 20px; line-height: 2.25;
+  color: #cec4b4; text-align: justify;
+}
+.modal-body p {
+  margin-bottom: 1.7em;
+  opacity: 0; animation: fadeUp 0.6s ease forwards;
+}
+.modal-body p:nth-child(1){animation-delay:0.05s}
+.modal-body p:nth-child(2){animation-delay:0.15s}
+.modal-body p:nth-child(3){animation-delay:0.25s}
+.modal-body p:nth-child(4){animation-delay:0.35s}
+.modal-body p:nth-child(5){animation-delay:0.45s}
+.modal-body p:nth-child(6){animation-delay:0.55s}
+.modal-body p:nth-child(7){animation-delay:0.65s}
+.modal-body p:nth-child(8){animation-delay:0.75s}
+@keyframes fadeUp {
+  from { opacity:0; transform:translateY(10px); }
+  to   { opacity:1; transform:translateY(0); }
+}
+.modal-body em { font-style: italic; color: var(--story-accent, #c87fa0); }
+.modal-body p:first-child::first-letter {
+  font-size: 4.2em; font-weight: 700;
+  float: right; line-height: 0.75;
+  margin-left: 10px; margin-top: 8px;
+  color: var(--story-accent, #c87fa0);
+}
+
+/* ── GENRE-SPECIFIC READING ENVIRONMENTS ── */
+
+/* ROMANCE: warm, close, soft pink breath */
+.overlay[data-genre="romance"] .modal-body {
+  color: #ddd0cc; font-size: 20.5px; line-height: 2.35;
+}
+
+/* FOLKLORE: aged, slightly yellowed, right-bordered like a scroll */
+.overlay[data-genre="folklore"] .modal-body {
+  color: #d4c9a8; font-size: 20px; line-height: 2.2;
+  border-right: 2px solid rgba(201,168,76,0.12);
+  padding-right: 22px;
+}
+.overlay[data-genre="folklore"] .modal-body p:first-child::first-letter {
+  color: #c9a84c;
+}
+
+/* SMALL THINGS: clean, morning-light, generous spacing */
+.overlay[data-genre="small"] .modal-body {
+  color: #c8d8cc; font-size: 19px; line-height: 2.5;
+  letter-spacing: 0.02em;
+}
+
+/* BONDS: intimate, warm blue tone */
+.overlay[data-genre="bonds"] .modal-body {
+  color: #c8d4de; font-size: 20px; line-height: 2.3;
+}
+
+/* POWER: tight, urgent, ember-toned */
+.overlay[data-genre="power"] .modal-body {
+  color: #d8c8be; font-size: 19.5px; line-height: 2.05;
+}
+.overlay[data-genre="power"] .modal-body p:first-child::first-letter {
+  font-size: 3.5em;
+}
+
+/* SOUND: airy, wide-breathed, teal-tinged */
+.overlay[data-genre="sound"] .modal-body {
+  color: #bcd8d6; font-size: 19.5px; line-height: 2.55;
+  letter-spacing: 0.018em;
+}
+
+/* RISE: refined, slightly condensed, purple-grey */
+.overlay[data-genre="rise"] .modal-body {
+  color: #d0c8e0; font-size: 19.5px; line-height: 2.3;
+}
+
+.modal-end {
+  text-align: center; margin-top: 56px;
+  padding-top: 32px;
+  border-top: 1px solid rgba(255,255,255,0.05);
+  font-family: 'Scheherazade New', serif;
+  font-size: 16px; color: var(--muted); letter-spacing: 4px;
+  opacity: 0; animation: fadeUp 0.8s 0.9s ease forwards;
+}
+
+footer {
+  position: relative; z-index: 2;
+  text-align: center; padding: 52px 20px;
+  font-family: 'Scheherazade New', serif;
+  font-size: 12px; letter-spacing: 3px;
+  color: var(--muted); opacity: 0.4;
+}
+</style>
+</head>
+<body>
+
+<canvas id="canvas-stars"></canvas>
+
+<header>
+  <div class="site-eyebrow">قصص الليل</div>
+  <h1 class="site-title">قبل أن تنام</h1>
+  <p class="site-subtitle">سبع قصص — سبع عوالم — ليلة واحدة</p>
+  <div class="header-rule"></div>
+</header>
+
+<div class="grid" id="grid"></div>
+<footer>✦ &nbsp; اختر قصتك &nbsp; ✦</footer>
+
+<div class="overlay" id="overlay">
+  <button class="modal-close" id="closeBtn">✕</button>
+  <div class="modal" id="modal">
+    <div class="modal-header">
+      <span class="modal-genre" id="mGenre"></span>
+      <h2 class="modal-title" id="mTitle"></h2>
+      <div class="modal-rule"></div>
+    </div>
+    <div class="modal-body" id="mBody"></div>
+    <div class="modal-end">✦ &nbsp; تصبح على خير &nbsp; ✦</div>
+  </div>
+</div>
+
+<script>
+const stories = [
+  {
+    genre:"romance", genreLabel:"رومانسية هادئة", icon:"🌙",
+    title:"ما بعد منتصف الليل بقليل",
+    excerpt:"المدينة نائمة، والهاتف بارد على خدّها، وصوته يملأ المسافة بشيء أثقل من الكلام.",
+    body:`<p>كانت المدينة قد أغلقت معظم أضوائها، وبقي الشارع تحت نافذتها يتنفس برفق — سيارةٌ تمر بين الحين والآخر، وضوء إشارةٍ يتحول من أحمر إلى أخضر لا أحد يراه.</p>
+<p>كانت هي مستلقية، الغطاء مسحوباً حتى ذقنها، والهاتف بجانب وجهها على الوسادة. لا تتكلم. فقط تسمع.</p>
+<p>وهو يحكي. حكى عن بحرٍ رآه مرة في الصباح الباكر قبل أن يصحو الناس — حين يكون الماء بلون الرصاص الناعم ولا أحد يطالبه بأن يكون جميلاً بعد. قال إنه جلس على الرمل لساعة كاملة دون أن يفكر في شيء، وكان ذلك أفضل شيء فعله في تلك السنة.</p>
+<p>سمعته يبتسم وهو يقول ذلك. لا تعرف كيف تسمع الابتسامة، لكنها تعرف ابتسامته تحديداً.</p>
+<p>قالت بصوتٍ يكاد يكون مجرد هواء: <em>"أتمنى لو كنت هناك."</em></p>
+<p>ردّ بعد لحظة: <em>"كنتِ."</em> وسكت. ولم يشرح. وهي لم تسأل.</p>
+<p>بعض الجمل لا تحتاج إلى إضافة. تكفي وحدها، مثل تلك الأضواء التي تُترك مضاءة في البيوت الفارغة — ليس لأحد، فقط لأن الظلام الكامل ثقيل جداً.</p>
+<p>سمع تنفسها يهدأ شيئاً فشيئاً. أدرك أنها بدأت تغرق في النوم، لكنه لم يتوقف — بل أكمل، بصوتٍ أخفض، كأنه يضع غطاءً على الكلمات الأخيرة. وحين صارت أنفاسها منتظمة تماماً، قال بهمس: <em>"تصبحي على خير."</em> وأغلق الهاتف، وبقي جالساً في الظلام دقيقة كاملة — يحمل ذلك الشعور الغريب بأن تكون بعيداً وقريباً في نفس الوقت، وألا يزعجك التناقض.</p>`
+  },
+  {
+    genre:"folklore", genreLabel:"حكاية تراثية", icon:"🏺",
+    title:"الرجل الذي باع ظلّه",
+    excerpt:"في زمن لا يُحدَّد، في بلدٍ بين البلدان، كان ثمة رجل لا يلقي ظلاً — ولسبب ما، كان سعيداً.",
+    body:`<p>يقولون — وقد يكونون صادقين — إن في البلدة القديمة التي بناها أجدادنا على ضفة النهر الجنوبي، عاش رجل اسمه <em>مسعود</em>. لم يكن غنياً ولا فقيراً، لا وسيماً ولا قبيحاً — بل كان من النوع الذي تراه في السوق ولا تتذكره، إلا إذا وقف في الشمس.</p>
+<p>لأن مسعود لا يلقي ظلاً.</p>
+<p>سألوه مرة: أين ظلّك يا مسعود؟ فابتسم ابتسامة الرجل الذي يعرف شيئاً لن يصدقك أحد لو أخبرتهم به، وقال: <em>"بعته."</em></p>
+<p>بعته؟ لمن؟ وبكم؟</p>
+<p>قال إنه في شبابه كان ظله أثقل من جسده. كان يمشي فيثقل الأرض من تحته، كان ينام فيسبقه ظله إلى الأحلام، كان يضحك فيضحك ظله بتأخير ثانية كاملة — كأنه يشكّك في كل فرح. فذهب إلى العجوز التي تسكن عند المنعطف الأخير من النهر، وعرض عليها ظله مقابل يومٍ واحد من الخفة.</p>
+<p>أخذت العجوز الظل، لفّته في قطعة قماش زرقاء، وقالت: <em>"اليوم الواحد لن يكفيك. خذ الخفة إلى الأبد — لكن اعرف أن من لا ظل له، لا يستطيع أن يقف بين الناس في الظهيرة دون أن يُلاحَظ."</em></p>
+<p>قبل مسعود. وصارت حياته أهدأ وأخف وأكثر ضوءاً من الداخل. وحين سألوه بعد سنوات: هل تندم؟ قال: <em>"الندم نفسه نوع من الظل."</em></p>
+<p>ولم يضف شيئاً. ومشى، وبقي النهر يجري، وبقيت البلدة تحكي.</p>`
+  },
+  {
+    genre:"small", genreLabel:"الأشياء الصغيرة", icon:"☕",
+    title:"القهوة الثانية",
+    excerpt:"ليست القهوة الأولى هي الأجمل — بل الثانية، تلك التي تصنعها حين تقرر أن اليوم يستحق أكثر.",
+    body:`<p>الساعة التاسعة صباحاً. الضوء لا يزال مائلاً، كأنه لم يقرر بعد أن يكون جدياً. الهواء من النافذة المفتوحة فيه شيءٌ بين البرد والدفء — ذلك التوازن الذي يدوم نصف ساعة فقط في الصباح ثم يختفي.</p>
+<p>وضعتِ الموكا بوت على النار للمرة الثانية.</p>
+<p>القهوة الأولى كانت للضرورة. تلك التي تشربينها وأنتِ لا تزالين في نصف النوم، واقفةً في المطبخ، تنتظرينها كأنها دواء. القهوة الثانية مختلفة. القهوة الثانية تعني أنك قررتِ أن تبقي.</p>
+<p>جلستِ هذه المرة. فنجانٌ صغير، طاولةٌ بها كتاب لم تفتحيه بعد، ونافذة فيها شجرة تتحرك بطيئة كأنها تتمطى.</p>
+<p>لحظات من هذا النوع لا تُحكى عادةً. لا تدخل في قصص، لا تُذكر في محادثات. لكنها هي التي تجعل باقي اليوم محتملاً. بل أكثر من محتمل — جميلاً أحياناً.</p>
+<p>تنفستِ. أخذتِ رشفة. نظرتِ إلى الشجرة. لم تفكري في شيء مهم.</p>
+<p>وكان ذلك كافياً تماماً.</p>`
+  },
+  {
+    genre:"bonds", genreLabel:"الروابط", icon:"🕯️",
+    title:"الذين يعرفون كيف نضحك",
+    excerpt:"ليس كل من عرفتهم بقوا — لكن من بقوا يعرفون أشياء عنك لا تعرفها أنت.",
+    body:`<p>هناك صديقٌ — أو صديقة — يعرف الضحكة التي تسبق البكاء. ليس لأنه ذكي بشكل خاص، بل لأنه كان هناك مرة، في تلك اللحظة بالذات، ورأى كيف تتحول ملامحك من شيء إلى شيء. وحفظها. دون أن يقرر حفظها.</p>
+<p>هذا النوع من المعرفة لا يُشرَح ولا يُعلَّم. تتراكم ببطء، مثل الغبار على رفٍّ لا تلاحظه حتى يصير طبقة.</p>
+<p>تذكّرتُ مرة كيف كنا نجلس على سطح البيت بعد منتصف الليل — لا نخطط لشيء، لا نتكلم عن أهداف أو مستقبل أو مخاوف — فقط نجلس. وأحياناً يقول أحدنا شيئاً غبياً جداً فنضحك حتى يؤلمنا البطن، ثم نصمت مجدداً وكأن شيئاً لم يحدث.</p>
+<p>تلك الليالي لا تبدو مهمة حين تعيشها. تبدو مهمة بعد عشر سنوات، حين يحدث شيء ثقيل وأول ما تفكر فيه هو: <em>لو كان هنا الآن.</em></p>
+<p>الروابط الحقيقية ليست تلك التي تصمد في المناسبات — بل تلك التي تعيش في الفراغات بينها. في الرسالة بلا سبب، في الضحكة على شيء لا يضحك عليه أحد غيركما، في الصمت الذي لا يحتاج إلى تفسير.</p>
+<p>الأشخاص الذين يعرفون كيف تضحك هم البيت الذي تحمله معك.</p>`
+  },
+  {
+    genre:"power", genreLabel:"الصراع على السلطة", icon:"⚔️",
+    title:"الوزير الأخير",
+    excerpt:"في آخر ليلة قبل سقوط المملكة، جلس الوزير وحده أمام شمعة — وقرر أن يفعل الشيء الوحيد الذي لم يتوقعه أحد.",
+    body:`<p>كانت الأسوار تُقرع منذ ثلاثة أيام. والملك في غرفته لا يرد على أحد. والأمراء يتهامسون في الردهات، يتبادلون الأعداء والحلفاء بسرعة من يعلم أن كل تحالف قد لا يدوم حتى الصباح.</p>
+<p>ودخل الوزير <em>طاهر بن سليم</em> — آخر من بقي من وزراء الجيل القديم — إلى مكتبته، وأغلق الباب، وأشعل شمعة واحدة.</p>
+<p>قضى عمره يحسب. يزن الكلمات قبل أن يقولها، يزن الصمت قبل أن يختاره. أعطى نصائح أنقذت مملكتين وأسقطت واحدة. كان يعرف أن السلطة ليست في الكرسي — بل في من يملك رواية الأحداث بعد انتهائها.</p>
+<p>فتح الوزير درجاً قديماً وأخرج ورقاً أبيض ومداداً أسود. وبدأ يكتب. ليس خططاً ولا استراتيجيات — بل كتب ما حدث فعلاً. بالتواريخ والأسماء والأسباب الحقيقية. كل ما عرفه، كل ما أخفاه، كل ما طُلب منه أن ينساه.</p>
+<p>حين يسقط الأقوياء، قال لنفسه، يكتب المنتصرون تاريخهم. لكن إذا وُجدت رواية أخرى — رواية من رأى كل شيء ولم يخف من أحد لأن ليس لديه ما يخسره — فإن الحقيقة تصبح أصعب في الإخفاء.</p>
+<p>كتب حتى الفجر. وحين سمع صوت الأبواب تُكسَر في الأعلى، لم يتوقف. أكمل الجملة. وضع نقطة. ولفّ الأوراق وأعطاها لخادمه القديم مع تعليمات واحدة: <em>لا تعطها لأحد قوي.</em></p>
+<p>والتاريخ — كما هو دائماً — ينتظر.</p>`
+  },
+  {
+    genre:"sound", genreLabel:"جماليات الصوت", icon:"🎵",
+    title:"الصوت يصل إلى القلب أولاً",
+    excerpt:"الموجة تسافر في الهواء — لكنها تجري في الصلب. والقلب أكثف من الهواء بكثير.",
+    body:`<p>يقول الفيزيائيون إن الصوت يسافر في الهواء بسرعة ثلاثمئة وأربعة وثلاثين متراً في الثانية. لكنه يسافر في الصلب — في المعدن، في الخشب، في العظم — بأضعاف ذلك. الموجة لا تتعثر بين الجزيئات البعيدة، بل تقفز بين المتراصة بسرعة تليق بمن لا يجد فراغاً يضيع فيه.</p>
+<p>والقلب صلب — بمعنى ما. أكثف من الهواء. أكثر ترابطاً. وحين تسمع موسيقى تهزّك، ما يحدث ليس أن الأذن تسمع ثم تُبلّغ القلب. ما يحدث أن <em>الموجة تصل إلى القلب قبل أن تُفسَّر</em> — قبل أن يتدخل العقل ويقول: هذا حزن، هذا فرح، هذا ذكرى.</p>
+<p>لهذا تبكي أحياناً على موسيقى لا تعرف كلماتها. لهذا يقف جسدك قبل أن تقرر أنت أن تتأثر. لأن الجسم سمع أولاً.</p>
+<p>فكّر في ذلك: الصوت الذي يصدر من آلةٍ خشبية — كمان أو عود — يسافر عبر الهواء إلى أذنك، نعم. لكنه يسافر أيضاً عبر أرضية القاعة، عبر الكرسي الذي تجلس عليه، عبر عظام ظهرك وصدرك. أنت لا تسمع الموسيقى فقط — <em>أنت تكونها</em> للحظة. تصبح وسطاً تمر خلاله.</p>
+<p>وهذا ما لا يستطيع أحد شرحه تماماً: لماذا بعض الموسيقى تشعرك بأنك أقل وحدة. ليس لأن الكلمات تصفك، بل لأن الموجة مرّت من خلالك، واهتززت فيك، واستخدمتك.</p>
+<p>الصوت الحقيقي لا يُسمع — يُعاش. والفرق بين اللحن الذي تنساه واللحن الذي يسكنك ليس في الجودة. الفرق في أنك كنت <em>صلباً بما يكفي</em> في تلك اللحظة — حاضراً، مفتوحاً — لكي يجد الصوت فيك ما يتردد فيه.</p>
+<p>الموجة لا تختار. لكنك أنت تختار — أحياناً دون أن تدري — أن تكون المكان الذي تبقى فيه.</p>`
+  },
+  {
+    genre:"rise", genreLabel:"الصعود إلى الرقي", icon:"🏛️",
+    title:"من علّمها أن تسمع الموسيقى",
+    excerpt:"لم تولد في بيتٍ فيه بيانو. لكنها تعلمت أن الرقيّ ليس ما تملكه — بل ما تدرك أنه موجود.",
+    body:`<p>نشأت <em>سلمى</em> في شقةٍ من ثلاث غرف في حيٍّ لا يشتهر بشيء. والدها يعمل في الورشة، ووالدتها تطوي الملابس بعناية مفرطة — كأن في الترتيب تعويضاً عن أشياء أخرى.</p>
+<p>في سن الثالثة عشرة، دخلت مكتبة الحي لأول مرة بمحض الصدفة — كانت تهرب من المطر. وجدت نفسها بين أرففٍ لم تفهم نصف ما هو مكتوب عليها. لكن ثمة مسجّلة صغيرة في الزاوية، وسماعة، وبطاقة كُتب عليها: "موسيقى كلاسيكية — استمع ولو دقيقة."</p>
+<p>استمعت أكثر من دقيقة. استمعت حتى أغلق الحارس الأضواء.</p>
+<p>لم تفهم ما سمعته. لم تعرف الأسماء ولا الأدوات ولا المصطلحات. لكنها أدركت شيئاً واحداً واضحاً: <em>ثمة عالمٌ آخر، وهو لا يشترط إذناً للدخول — يشترط فقط أن تطرق الباب.</em></p>
+<p>عادت كل أسبوع. ثم كل يومين. ثم كل يوم. قرأت عن الأشياء التي سمعتها. سألت الأمينة التي صارت تحضّر لها اختيارات جديدة.</p>
+<p>الرقيّ ليس لكنةً تتعلمها أو ملابس تشتريها. الرقيّ — الحقيقي — هو أن تدرك أن الجمال لا يحتاج إليك لكي يوجد، لكنه يصبح أكثر حين تراه. هو تلك اللحظة التي تقول فيها في نفسك: <em>هذا موجود في العالم، وأنا الآن أعرفه.</em></p>
+<p>سلمى اليوم تدرّس الأدب. لا تزال تسمع الموسيقى. ولا تزال تشعر بنفس الدهشة — لأنها لم تتعلم أن تتظاهر بأنها لا تتأثر.</p>`
+  }
+];
+
+const accents = {
+  romance:'#c87fa0', folklore:'#c9a84c', small:'#7abf8f',
+  bonds:'#7ab3d4', power:'#c46b4a', sound:'#5bc8c0', rise:'#a07ed4'
+};
+
+const grid = document.getElementById('grid');
+stories.forEach((s, i) => {
+  const card = document.createElement('div');
+  card.className = 'card';
+  card.dataset.genre = s.genre;
+  card.innerHTML = `
+    <span class="card-number">${String(i+1).padStart(2,'0')}</span>
+    <span class="card-icon">${s.icon}</span>
+    <div class="card-genre">${s.genreLabel}</div>
+    <h2 class="card-title">${s.title}</h2>
+    <p class="card-excerpt">${s.excerpt}</p>
+    <button class="card-btn">اقرأ القصة</button>
+  `;
+  card.addEventListener('click', () => openStory(s));
+  grid.appendChild(card);
+});
+
+const overlay = document.getElementById('overlay');
+const modal   = document.getElementById('modal');
+const mGenre  = document.getElementById('mGenre');
+const mTitle  = document.getElementById('mTitle');
+const mBody   = document.getElementById('mBody');
+
+function openStory(s) {
+  mGenre.textContent = s.genreLabel;
+  mTitle.textContent = s.title;
+  mBody.innerHTML = s.body;
+  modal.style.setProperty('--story-accent', accents[s.genre] || '#c87fa0');
+  overlay.dataset.genre = s.genre;
+  overlay.classList.add('open');
+  overlay.scrollTop = 0;
+  document.body.style.overflow = 'hidden';
+}
+
+document.getElementById('closeBtn').addEventListener('click', closeModal);
+overlay.addEventListener('click', e => { if (e.target === overlay) closeModal(); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeModal(); });
+function closeModal() {
+  overlay.classList.remove('open');
+  document.body.style.overflow = '';
+}
+
+// Stars
+const canvas = document.getElementById('canvas-stars');
+const ctx = canvas.getContext('2d');
+let stars = [];
+function resize() { canvas.width = innerWidth; canvas.height = innerHeight; }
+function initStars() {
+  stars = Array.from({length:200}, () => ({
+    x: Math.random()*canvas.width,
+    y: Math.random()*canvas.height,
+    r: Math.random()*1.3+0.2,
+    speed: Math.random()*0.0025+0.001,
+    offset: Math.random()*Math.PI*2
+  }));
+}
+function drawStars(t) {
+  ctx.clearRect(0,0,canvas.width,canvas.height);
+  stars.forEach(s => {
+    const a = (Math.sin(t*s.speed+s.offset)+1)/2*0.55+0.08;
+    ctx.beginPath();
+    ctx.arc(s.x,s.y,s.r,0,Math.PI*2);
+    ctx.fillStyle=`rgba(255,255,255,${a})`;
+    ctx.fill();
+  });
+  requestAnimationFrame(drawStars);
+}
+window.addEventListener('resize', ()=>{ resize(); initStars(); });
+resize(); initStars(); requestAnimationFrame(drawStars);
+</script>
+</body>
+</html>
